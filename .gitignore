@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+.pytest_cache/
+.uv-cache/
+*.egg-info/
+__pycache__/
+data/
+ui/node_modules/
+ui/dist/
+ui/.npm-cache/
+ui/src/components/premium/
+.test-tmp/

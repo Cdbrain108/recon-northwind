@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "recon": {
+      "command": "C:\\absolute\\path\\to\\final\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "recon.mcp_server"]
+    }
+  }
+}
