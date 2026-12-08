@@ -2,6 +2,10 @@
 
 Recon is a preflight policy gate and decision-trace system for AI coding assistants such as Claude Code, Cursor, and Claude Desktop. It checks proposed actions against written Northwind policies and returns the verdict, the rule, why it exists, and questions to help the engineer decide what to do next.
 
+## Video presentation
+
+[Watch the Recon for Northwind presentation on Google Drive](https://drive.google.com/file/d/1g9hUVulVarEJ94B2J-aRa3mGAaqCLHp1/view?usp=sharing)
+
 ## Maya’s Friday release
 
 1. **Maya asks** “How do I release a fix on a Friday?”
@@ -9,7 +13,9 @@ Recon is a preflight policy gate and decision-trace system for AI coding assista
 3. **Maya confirms** that Priya, the on-call engineer, signed off on this specific production release and that another engineer approved the PR. Maya plans to smoke-test the fix and roll back if the checks fail.
 4. **Recon returns `pass`** on the updated plan and cites `REL-1` and `REV-1`. The two checks have separate trace IDs.
 
-![Recon Decision Traces UI showing Maya’s Friday release](docs/maya-trace.png)
+### Recent decision traces
+
+![The Recon dashboard showing Maya’s Friday release check, its REL-1 citation, and the passing follow-up in Recent checks](docs/maya-trace.png)
 
 ## Assignment deliverables
 
