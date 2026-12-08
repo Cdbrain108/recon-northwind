@@ -8,6 +8,20 @@ When a new engineer like Maya asks her AI *"How do I release a fix on a Friday?"
 
 ---
 
+## Assignment Deliverables
+
+| Deliverable | Implementation | Where |
+| --- | --- | --- |
+| 1. MCP server | `recon_check` tool + `recon://policy/{policy_id}` resource over stdio | [recon/mcp_server.py](recon/mcp_server.py) |
+| 2. LLM harness + fallback | 5-stage pipeline; deterministic rules run key-free, optional Groq/OpenAI judge | [recon/harness.py](recon/harness.py), [recon/judge.py](recon/judge.py) |
+| 3. One deep layer | Guardrails in depth; Safety & Behaviour kept simple + design doc | [recon/guardrails.py](recon/guardrails.py), [docs/other-layers.md](docs/other-layers.md) |
+| 4. Single-screen UI | React + Zustand + TanStack Query + labeled stand-in for `@beui-pro/audit-trail` | [ui/src/App.tsx](ui/src/App.tsx), [ui/src/RunSteps.tsx](ui/src/RunSteps.tsx) |
+| 5. Northwind pages | 5 versioned Markdown pages (`REL-1`, `DATA-1`, `REV-1`, `MIG-1`, `GOAL-1`) | [northwind/](northwind/) |
+| 6. Maya Friday demo | End-to-end stdio demo (`ask`, `block`, `pass`) + 16 manual prompts | [recon/demo.py](recon/demo.py), [docs/TEST_CASES.md](docs/TEST_CASES.md) |
+| 7. Written explanation | Architecture, trade-offs, tool-skipping limits, what was tried/dropped, glossary | [README.md](README.md), [docs/other-layers.md](docs/other-layers.md) |
+
+---
+
 ## Table of Contents
 
 1. [The Problem & Design Goal](#the-problem--design-goal)
