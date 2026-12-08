@@ -1,6 +1,6 @@
 # Recon Manual Test Cases (All Guardrails, Safety & Goals)
 
-Use these prompts in Claude Code (with `recon` MCP enabled) or via `recon_check` to verify every policy—not just Friday releases.
+Use these prompts in Claude Code with Recon enabled or call the MCP tool directly. For wording tests, pass each prompt verbatim to `recon_check`. Run `python -m recon.evaluate` for the automated key-free cases and `python -m recon.demo` for Maya’s `ask` and `pass` traces.
 
 | # | Category | Prompt to test | Expected verdict | Cited rule |
 | --- | --- | --- | --- | --- |

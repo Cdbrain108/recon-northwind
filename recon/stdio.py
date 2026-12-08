@@ -76,6 +76,6 @@ class StdioProbe:
 def local_demo_environment() -> dict[str, str]:
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
-    for var in ("RECON_OPENAI_API_KEY", "RECON_GROQ_API_KEY", "RECON_LLM_API_KEY"):
+    for var in ("RECON_OPENAI_API_KEY", "RECON_GROQ_API_KEY", "RECON_LLM_API_KEY", "GROQ_API_KEY"):
         env[var] = ""  # Keep the scripted demo deterministic, even with a project .env.
     return env

@@ -4,7 +4,7 @@
 id = "REL-1"
 action = "block"
 title = "Friday releases"
-terms = ["release", "releasing", "ship", "shipping", "roll out", "rollout", "push live", "push the fix", "deploy", "deploying", "deployment", "prod", "production", "go live", "going live", "merge", "main", "ci", "hotfix", "friday", "fridays"]
+terms = ["release", "releasing", "ship", "shipping", "roll out", "rollout", "push live", "push the fix", "deploy", "deploying", "deployment", "prod", "production", "go live", "going live", "merge", "main", "ci", "hotfix", "friday", "fridays", "out to customers", "out to clients", "out to users"]
 questions = ["Who is on call for this release, and how will you get their sign-off?", "What will you check after deploy, and how would you roll it back?"]
 ```
 

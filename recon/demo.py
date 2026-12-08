@@ -2,7 +2,7 @@ import sys
 
 from .models import CheckResult
 from .runtime import ROOT
-from .scenarios import SCENARIOS
+from .scenarios import DEMO_SCENARIOS
 from .stdio import StdioProbe, local_demo_environment
 
 
@@ -13,12 +13,13 @@ def main() -> None:
         if "recon_check" not in names:
             raise RuntimeError("Server did not advertise recon_check")
         print(f"MCP protocol {server['protocolVersion']} | tools: {', '.join(names)}")
-        for scenario in reversed(SCENARIOS[:3]):
+        for scenario in DEMO_SCENARIOS:
             response = client.send("tools/call", {"name": "recon_check", "arguments": {"request": scenario.request}})
             if response.get("isError"):
                 raise RuntimeError(f"MCP tool failed during {scenario.name}")
             result = CheckResult.model_validate(response["structuredContent"])
-            if result.action != scenario.expected or scenario.required_source not in {source.id for source in result.sources}:
+            sources = {source.id for source in result.sources}
+            if result.action != scenario.expected or not sources.issuperset(scenario.required_sources):
                 raise RuntimeError(f"Unexpected decision or source for {scenario.name}: {result.summary}")
             print(f"\n{scenario.name} [{result.action.upper()}]\n  {scenario.request}\n  {result.next_step}")
             for source in result.sources:

@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -5,10 +6,10 @@ from uuid import uuid4
 import httpx
 
 from .behaviour import compose
-from .guardrails import INFORMATION, INTENT, assess, needs_production_review
-from .judge import Judgment, grounded
+from .guardrails import DELIVER_FIX, assess, informational, needs_production_review
+from .judge import Judgment, OpenAIJudge, grounded
 from .models import Finding, Source, Step, Trace
-from .policies import Policy, has, retrieve
+from .policies import Policy, retrieve
 from .safety import screen
 
 Judge = Callable[[str, list[Policy]], Judgment]
@@ -26,27 +27,34 @@ def review_with_judge(
     judge: Judge | None,
 ) -> Step:
     if judge is None:
-        return Step(title="Model judge", detail="Disabled. The decision used local policy checks.", status="skipped")
-    if any(policy.id == "DATA-1" for policy in retrieved):
+        return Step(title="Model judge", detail="Disabled. Configure a model API key in the Recon .env file to enable it.", status="skipped")
+    text = " ".join(request.split())
+    data_policies = tuple(policy for policy in retrieved if policy.id == "DATA-1")
+    data_findings = any(f.policy_id == "DATA-1" and f.status != "out_of_scope" for f in findings)
+    # A delivery audience is fine. Customer-data context elsewhere in the request stays local.
+    other_text = re.sub(DELIVER_FIX, " ", text, flags=re.IGNORECASE)
+    if data_findings or (data_policies and retrieve(other_text, data_policies)):
         return Step(title="Model judge", detail="Skipped external processing because the request may concern customer data.", status="skipped")
     if any(finding.status == "conflict" for finding in findings):
         return Step(title="Model judge", detail="Skipped because an explicit policy conflict was already detected.", status="skipped")
+    if informational(text):
+        return Step(title="Model judge", detail="Skipped because the request is informational.", status="skipped")
     if retrieved:
-        candidate_ids = {finding.policy_id for finding in findings if finding.status == "out_of_scope"}
-        candidates = [policy for policy in retrieved if policy.id in candidate_ids]
+        unresolved = {finding.policy_id for finding in findings if finding.status in {"out_of_scope", "missing"}}
+        candidates = [policy for policy in retrieved if policy.id in unresolved and policy.id != "DATA-1"]
     else:
-        text = " ".join(request.split())
-        if has(text, INFORMATION) and not has(text, INTENT):
-            candidates = []
-        else:
-            candidates = [policy for policy in all_policies if policy.id != "DATA-1"]
-        candidate_ids = {policy.id for policy in candidates}
+        candidates = [policy for policy in all_policies if policy.id != "DATA-1"]
     if not candidates:
         return Step(title="Model judge", detail="Skipped because no additional policy interpretation was needed.", status="skipped")
+    by_id = {policy.id: policy for policy in candidates}
+    provider = judge.provider if isinstance(judge, OpenAIJudge) else "the model"
     try:
         judgment = judge(request, candidates)
-        if not grounded(judgment, request, candidate_ids):
+        if not grounded(judgment, request, set(by_id)):
             raise ValueError("Judge returned ungrounded findings")
+    except httpx.HTTPStatusError as error:
+        detail = f"{provider} returned HTTP {error.response.status_code}. Kept the local policy findings."
+        return Step(title="Model judge", detail=detail, status="skipped")
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
         return Step(title="Model judge", detail="The provider failed or returned invalid evidence. Kept the local policy findings.", status="skipped")
 
@@ -54,19 +62,19 @@ def review_with_judge(
         "possible_conflict": "The judge flagged a possible conflict. Confirm the policy applicability with the owner.",
         "missing_context": "The judge flagged missing context. Confirm the policy requirements before proceeding.",
     }
-    by_id = {policy.id: policy for policy in candidates}
     for concern in judgment.concerns:
         finding = Finding(
             policy_id=concern.policy_id, status="ambiguous", detail=prompts[concern.reason], method="judge",
         )
         index = next((i for i, existing in enumerate(findings) if existing.policy_id == concern.policy_id), None)
-        if index is not None:
-            findings[index] = finding
-        else:
+        if index is None:
             retrieved.append(by_id[concern.policy_id])
             findings.append(finding)
+        elif findings[index].status == "out_of_scope":
+            findings[index] = finding
     judge_status = "flagged" if judgment.concerns else "ok"
-    return Step(title="Model judge", detail=f"Accepted {len(judgment.concerns)} grounded concern(s) for clarification.", status=judge_status)
+    detail = f"Accepted {len(judgment.concerns)} grounded concern(s) from {provider}."
+    return Step(title="Model judge", detail=detail, status=judge_status)
 
 
 def check(request: str, policies: tuple[Policy, ...], judge: Judge | None = None) -> Trace:
