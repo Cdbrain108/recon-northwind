@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/absolute/path/to/recon-northwind/.venv/bin/python\" /absolute/path/to/recon-northwind/examples/recon_hook.py"
+          }
+        ]
+      }
+    ]
+  }
+}
